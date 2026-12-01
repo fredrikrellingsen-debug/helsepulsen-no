@@ -64,7 +64,7 @@ export const SITE_CONFIG: SiteConfig = {
   description: "Helsepulsen gir norske lesere oppdaterte, kildestøttede artikler om folkehelse, forebygging, kosthold, trening, mental helse og pasientrettigheter.",
   categories: ["Folkehelse", "Forebygging", "Kosthold & Trening", "Mental Helse", "Pasientguider"],
   editorialEmail: "redaksjonen@helsepulsen.no",
-  tipsEmail: "tips@helsepulsen.no",
+  tipsEmail: "redaksjonen@helsepulsen.no",
   publisherLegalName: "Helsepulsen Redaksjon",
   heroImage: '/images/hero.webp',
   heroAlt: "Aktivt par på morgenjoggetur langs norsk fjord i mykt dagslys",
