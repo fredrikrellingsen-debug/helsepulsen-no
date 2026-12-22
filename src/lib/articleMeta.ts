@@ -335,15 +335,37 @@ export function getContrastInk(hex: string): '#ffffff' | '#111111' {
  *
  * Huben lager en variant per bredde på `/images/media/<id>?w=<bredde>` og
  * cacher den, så srcset koster ingen ekstra lagring. Breddene er hubens lukkede
- * liste (400/600/800/1200). Lokale filer som `/images/hero.webp` og
- * `/images/art-*.webp` har ingen varianter og får derfor ingen srcset.
+ * liste (400/600/800/1200).
+ *
+ * De lokale seed-bildene i public/images (hero.webp og art-1/2/3.webp) har
+ * forhåndsgenererte varianter i 400/600/800 px, og originalen er 1200 px.
+ * Uten srcset hentet kortene originalen uansett: art-2.webp er 229 kB og ble
+ * tegnet i ca. 390-442 px (92vw på mobil). Med variantene henter nettleseren
+ * 400/600-varianten (14-70 kB) for kort og 800/1200 for heroen.
  */
 const MEDIA_SRCSET_WIDTHS = [400, 600, 800, 1200] as const;
 
+/** Lokale bildefiler som har forhåndsgenererte breddevarianter i public/images. */
+const LOKALE_MEDIA_NAVN = new Set(['art-1', 'art-2', 'art-3', 'hero']);
+
 export function mediaSrcSet(src: string | null | undefined): string | undefined {
-  if (!src || !src.startsWith('/images/media/')) return undefined;
-  const separator = src.includes('?') ? '&' : '?';
-  return MEDIA_SRCSET_WIDTHS.map((width) => `${src}${separator}w=${width} ${width}w`).join(', ');
+  if (!src) return undefined;
+
+  if (src.startsWith('/images/media/')) {
+    const separator = src.includes('?') ? '&' : '?';
+    return MEDIA_SRCSET_WIDTHS.map((width) => `${src}${separator}w=${width} ${width}w`).join(', ');
+  }
+
+  const lokal = /^\/images\/([a-z0-9-]+)\.webp$/.exec(src);
+  if (lokal && LOKALE_MEDIA_NAVN.has(lokal[1])) {
+    const basis = lokal[1];
+    const varianter = MEDIA_SRCSET_WIDTHS.filter((width) => width < 1200).map(
+      (width) => `/images/${basis}-${width}.webp ${width}w`
+    );
+    return [...varianter, `${src} 1200w`].join(', ');
+  }
+
+  return undefined;
 }
 
 /** Kortene i hovedspalten: 8/12-spalte i 1216 px container gir ca. 388 px. */
